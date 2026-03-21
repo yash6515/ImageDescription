@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Image AI Analysis Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div class="header-main">
+          <h1>Image AI Analysis Dashboard</h1>
+          <p>
+            Upload multiple images, let AI detect what is inside them, and export the structured results to Excel.
+          </p>
+        </div>
+        <div class="header-pill">
+          <span class="dot"></span>
+          <span>AI‑powered image understanding</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="card upload-card">
+          <div class="card-header">
+            <div>
+              <h2>Upload images</h2>
+              <p>Drag and drop or browse. You can add multiple images at once.</p>
+            </div>
+            <button id="browseBtn" class="btn primary">Browse images</button>
+          </div>
+
+          <input
+            id="fileInput"
+            type="file"
+            accept="image/*"
+            multiple
+            class="file-input"
+          />
+
+          <div id="dropZone" class="dropzone">
+            <div class="dropzone-icon">⬆</div>
+            <h3>Drop images here</h3>
+            <p>JPG · PNG · WEBP · GIF · Multiple files supported</p>
+          </div>
+
+          <div class="toolbar">
+            <button id="analyzeBtn" class="btn primary" disabled>
+              <span class="spinner" id="analyzeSpinner"></span>
+              <span id="analyzeLabel">Analyze images</span>
+            </button>
+            <button id="downloadExcelBtn" class="btn subtle" disabled>Download Excel</button>
+            <button id="clearBtn" class="btn subtle" disabled>Clear all</button>
+          </div>
+
+          <div id="statusMessage" class="status-message" role="alert"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2>Preview gallery</h2>
+              <p>Each card shows AI tags, description, and confidence.</p>
+            </div>
+            <div class="pill">
+              <span id="previewCount">0</span>
+              <span>file(s)</span>
+            </div>
+          </div>
+
+          <div id="previewGrid" class="preview-grid"></div>
+        </section>
+      </main>
+
+      <section class="card table-card">
+        <div class="card-header">
+          <div>
+            <h2>Analysis results</h2>
+            <p>Tabular view designed for AI‑to‑Excel pipelines.</p>
+          </div>
+          <div class="pill">
+            <span id="resultCount">0</span>
+            <span>result(s)</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Image name</th>
+                <th>Detected objects</th>
+                <th>Description</th>
+                <th>Confidence</th>
+                <th>Uploaded time</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr class="placeholder-row">
+                <td colspan="5">Upload images and run analysis to see results here.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <template id="previewTemplate">
+      <article class="preview-card">
+        <div class="preview-image-wrap">
+          <img class="preview-image" alt="" />
+          <div class="preview-meta">
+            <span class="preview-name"></span>
+            <span class="preview-badge"></span>
+          </div>
+        </div>
+        <div class="preview-body">
+          <div class="tag-list"></div>
+          <p class="preview-description"></p>
+          <div class="preview-footer">
+            <span class="preview-confidence"></span>
+            <button class="preview-remove">Remove</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="script.js"></script>
+  </body>
+  </html>
+
