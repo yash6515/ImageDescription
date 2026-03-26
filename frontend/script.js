@@ -103,7 +103,9 @@ function renderPreviews() {
     imgEl.src = item.previewUrl;
     imgEl.alt = item.file.name;
     nameEl.textContent = item.file.name;
-    badgeEl.textContent = item.status;
+    const isError = item.analysis && item.analysis.confidence === 0 && item.analysis.description.startsWith("Analysis failed");
+    badgeEl.textContent = isError ? "failed" : item.status;
+    badgeEl.className = `preview-badge ${isError ? "error" : item.status}`;
 
     tagList.innerHTML = "";
     descEl.textContent = "";
@@ -146,7 +148,9 @@ function renderResultsTable() {
   }
 
   state.results.forEach((result) => {
+    const isFailed = result.confidence === 0 && (result.description || "").startsWith("Analysis failed");
     const row = document.createElement("tr");
+    if (isFailed) row.className = "error-row";
 
     const nameCell = document.createElement("td");
     nameCell.textContent = result.image_name;
@@ -155,12 +159,25 @@ function renderResultsTable() {
     objectsCell.textContent = (result.objects || []).join(", ");
 
     const descCell = document.createElement("td");
-    descCell.textContent = result.description || "";
+    if (isFailed) {
+      // Strip the "Analysis failed: " prefix and Python exception wrapping
+      let msg = (result.description || "").replace(/^Analysis failed:\s*/i, "");
+      // Remove tuple/repr wrapping like ('msg', ExcType(...))
+      msg = msg.replace(/^\('([^']+)'.*\)$/, "$1").replace(/^'([^']+)'$/, "$1");
+      descCell.textContent = msg;
+    } else {
+      descCell.textContent = result.description || "";
+    }
 
     const confCell = document.createElement("td");
     const pill = document.createElement("span");
-    pill.className = "confidence-pill";
-    pill.textContent = `${result.confidence}%`;
+    const conf = result.confidence;
+    pill.className = isFailed
+      ? "confidence-pill error"
+      : conf < 50
+        ? "confidence-pill low"
+        : "confidence-pill";
+    pill.textContent = isFailed ? "Failed" : `${conf}%`;
     confCell.appendChild(pill);
 
     const timeCell = document.createElement("td");

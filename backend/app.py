@@ -37,19 +37,30 @@ async def analyze_images(files: List[UploadFile] = File(...)):
   results = []
 
   for file in files:
-    if not file.content_type.startswith("image/"):
+    if not file.content_type or not file.content_type.startswith("image/"):
       continue
 
     contents = await file.read()
     if not contents:
       continue
 
+    safe_name = Path(file.filename).name if file.filename else "upload"
+
     # Persist a copy in the uploads folder (optional but useful for inspection)
-    target_path = UPLOAD_DIR / file.filename
+    target_path = UPLOAD_DIR / safe_name
     target_path.write_bytes(contents)
 
-    analysis = analyze_image(contents, file.filename)
-    results.append(analysis)
+    try:
+      analysis = analyze_image(contents, safe_name)
+      results.append(analysis)
+    except Exception as exc:
+      results.append({
+        "image_name": safe_name,
+        "uploaded_time": "",
+        "objects": [],
+        "description": f"Analysis failed: {exc}",
+        "confidence": 0,
+      })
 
   if not results:
     raise HTTPException(status_code=400, detail="No valid image files were uploaded.")
